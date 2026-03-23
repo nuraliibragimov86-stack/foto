@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Realistic Photo Generator</title>
+    <style>
+        /* Стиль сайта */
+        body {
+            background: #0a0a0c;
+            color: white;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .container {
+            width: 90%;
+            max-width: 500px;
+            background: #16161a;
+            padding: 30px;
+            border-radius: 24px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            text-align: center;
+            border: 1px solid #2d2d35;
+        }
+        h1 { color: #00d4ff; margin-bottom: 10px; font-size: 24px; }
+        p { color: #888; font-size: 14px; margin-bottom: 25px; }
+        textarea {
+            width: 100%;
+            height: 100px;
+            background: #1f1f25;
+            border: 1px solid #333;
+            border-radius: 12px;
+            color: white;
+            padding: 15px;
+            box-sizing: border-box;
+            resize: none;
+            outline: none;
+            font-size: 16px;
+        }
+        textarea:focus { border-color: #00d4ff; }
+        button {
+            width: 100%;
+            background: linear-gradient(45deg, #00d4ff, #0055ff);
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 12px;
+            font-weight: bold;
+            font-size: 16px;
+            margin-top: 20px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        button:disabled { background: #444; cursor: not-allowed; }
+        .result-box {
+            margin-top: 30px;
+            min-height: 300px;
+            background: #0f0f12;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            border: 1px dashed #333;
+        }
+        img { width: 100%; height: auto; display: none; }
+        .loader { color: #00d4ff; display: none; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>AI Vision Studio</h1>
+    <p>Введите описание на английском (например: "Cyberpunk city 8k")</p>
+    
+    <textarea id="promptInput" placeholder="Describe your photo..."></textarea>
+    
+    <button id="genBtn" onclick="generate()">Сгенерировать фото</button>
+
+    <div class="result-box" id="resultBox">
+        <div id="loader" class="loader">Нейросеть рисует... ⏳</div>
+        <img id="outputImage" src="" alt="AI Result">
+    </div>
+</div>
+
+<script>
+    async function generate() {
+        const prompt = document.getElementById('promptInput').value;
+        const btn = document.getElementById('genBtn');
+        const loader = document.getElementById('loader');
+        const img = document.getElementById('outputImage');
+
+        if (!prompt) {
+            alert("Пожалуйста, введите описание!");
+            return;
+        }
+
+        // Подготовка интерфейса
+        btn.disabled = true;
+        btn.innerText = "Генерация...";
+        loader.style.display = "block";
+        img.style.display = "none";
+
+        // Создаем уникальную ссылку для ИИ
+        const seed = Math.floor(Math.random() * 1000000);
+        // Добавляем к запросу уточнения для реализма
+        const finalPrompt = encodeURIComponent(prompt + ", realistic photo, ultra high resolution, 8k, detailed");
+        const aiUrl = `https://image.pollinations.ai/prompt/${finalPrompt}?width=1024&height=1024&nologo=true&seed=${seed}`;
+
+        // Загружаем картинку
+        img.src = aiUrl;
+
+        img.onload = function() {
+            loader.style.display = "none";
+            img.style.display = "block";
+            btn.disabled = false;
+            btn.innerText = "Сгенерировать фото";
+        };
+
+        img.onerror = function() {
+            alert("Ошибка загрузки. Попробуйте еще раз.");
+            btn.disabled = false;
+            btn.innerText = "Сгенерировать фото";
+            loader.style.display = "none";
+        };
+    }
+</script>
+
+</body>
+</html>
